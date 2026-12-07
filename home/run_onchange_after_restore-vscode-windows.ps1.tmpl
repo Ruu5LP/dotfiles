@@ -1,0 +1,24 @@
+$ErrorActionPreference = 'Stop'
+$command = Get-Command code.cmd -ErrorAction SilentlyContinue
+if ($command) {
+    $code = $command.Source
+} else {
+    $code = @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\bin\code.cmd'),
+        (Join-Path $env:ProgramFiles 'Microsoft VS Code\bin\code.cmd')
+    ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+}
+if (!$code) { throw 'Install VS Code Stable before applying dotfiles.' }
+
+$installed = & $code --list-extensions --show-versions
+if ($LASTEXITCODE -ne 0) { throw 'Could not list Windows VS Code extensions.' }
+$extensions = @(
+{{- range .vscode.extensions.windows }}
+    '{{ . }}'
+{{- end }}
+)
+foreach ($extension in $extensions) {
+    if ($extension -in $installed) { continue }
+    & $code --install-extension $extension --force
+    if ($LASTEXITCODE -ne 0) { throw "Could not install $extension." }
+}

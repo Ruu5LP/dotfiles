@@ -1,0 +1,6 @@
+{{- $localPath := printf "%s/.config/chezmoi/vscode-local/%s.json" .root.chezmoi.destDir .name -}}
+{{- $local := dict -}}
+{{- if stat $localPath -}}
+{{- $local = include $localPath | mustFromJson -}}
+{{- end -}}
+{{- mustMergeOverwrite (deepCopy .base) $local | toPrettyJson }}

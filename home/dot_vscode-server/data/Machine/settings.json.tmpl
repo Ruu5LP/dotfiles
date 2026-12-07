@@ -1,0 +1,6 @@
+{{- $settings := dict -}}
+{{- $php := lookPath "php" -}}
+{{- if $php -}}
+{{- $_ := set $settings "php.validate.executablePath" $php -}}
+{{- end -}}
+{{- template "vscode-json" (dict "root" . "name" "remote-settings" "base" $settings) -}}

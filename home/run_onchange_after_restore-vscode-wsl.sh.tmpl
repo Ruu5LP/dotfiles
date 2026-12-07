@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+: "${WSL_DISTRO_NAME:?Run chezmoi from the WSL distribution used by VS Code.}"
+command -v code >/dev/null
+installed=$(code --remote "wsl+$WSL_DISTRO_NAME" --list-extensions --show-versions)
+while IFS= read -r extension; do
+    if ! printf '%s\n' "$installed" | grep -Fxiq "$extension"; then
+        code --remote "wsl+$WSL_DISTRO_NAME" --install-extension "$extension" --force
+    fi
+done <<'EXTENSIONS'
+{{- range .vscode.extensions.wsl }}
+{{ . }}
+{{- end }}
+EXTENSIONS
