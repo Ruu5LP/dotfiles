@@ -1,0 +1,40 @@
+name: Update tool versions
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-tool-versions
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check stable releases
+        run: |
+          python3 scripts/update-versions.py
+          git diff --check
+      - name: Open version update pull request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: automation/update-tool-versions
+          commit-message: Update recorded tool versions
+          title: Update recorded tool versions
+          body: |
+            Update VS Code Marketplace version records for Windows, macOS, and WSL, and the mise pin for Gitleaks.
+            Extension installation uses the recorded IDs and follows VS Code's automatic updates.
+          add-paths: |
+            home/.chezmoidata/vscode-extensions.json
+            mise.toml

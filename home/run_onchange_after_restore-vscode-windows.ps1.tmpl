@@ -10,15 +10,15 @@ if ($command) {
 }
 if (!$code) { throw 'Install VS Code Stable before applying dotfiles.' }
 
-$installed = & $code --list-extensions --show-versions
+$installed = & $code --list-extensions
 if ($LASTEXITCODE -ne 0) { throw 'Could not list Windows VS Code extensions.' }
 $extensions = @(
-{{- range .vscode.extensions.windows }}
-    '{{ . }}'
+{{- range $id, $recordedVersion := .vscode.extensions.windows }}
+    '{{ $id }}'
 {{- end }}
 )
 foreach ($extension in $extensions) {
     if ($extension -in $installed) { continue }
-    & $code --install-extension $extension --force
+    & $code --install-extension $extension
     if ($LASTEXITCODE -ne 0) { throw "Could not install $extension." }
 }

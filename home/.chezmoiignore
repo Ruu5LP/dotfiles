@@ -15,3 +15,8 @@ restore-vscode-windows.ps1
 .vscode-server/**
 restore-vscode-wsl.sh
 {{ end -}}
+{{ if ne .chezmoi.os "darwin" -}}
+Library
+Library/**
+restore-vscode-macos.sh
+{{ end -}}

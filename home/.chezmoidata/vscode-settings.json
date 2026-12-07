@@ -581,7 +581,9 @@
       "editor.fontFamily": "'JetBrains Mono', Consolas, monospace",
       "editor.fontSize": 15,
       "editor.lineHeight": 22,
-      "editor.fontLigatures": false
+      "editor.fontLigatures": false,
+      "extensions.autoUpdate": "on",
+      "extensions.autoCheckUpdates": true
     }
   }
 }

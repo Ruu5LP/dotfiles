@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+if command -v code >/dev/null 2>&1; then
+    code_cli=code
+else
+    code_cli='/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code'
+fi
+if ! command -v "$code_cli" >/dev/null 2>&1; then
+    printf '%s\n' 'Install VS Code Stable and make its code command available before applying dotfiles.' >&2
+    exit 1
+fi
+
+installed=$("$code_cli" --list-extensions)
+while IFS= read -r extension; do
+    if ! printf '%s\n' "$installed" | grep -Fxiq "$extension"; then
+        "$code_cli" --install-extension "$extension"
+    fi
+done <<'EXTENSIONS'
+{{- range $id, $recordedVersion := .vscode.extensions.macos }}
+{{ $id }}
+{{- end }}
+EXTENSIONS
